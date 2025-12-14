@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 4: Database Fundamentals & Design</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Merriweather:wght@300;400;700&family=Fira+Code:wght@400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+/* 1. THE SETUP */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #f3f4f6;
+  display: grid;
+  gap: 20px;
+  grid-template-columns: 1fr;
+  margin: 0;
+  min-height: 100vh;
+  padding: 20px 0;
+  place-items: center;
+}
+
+/* 2. SLIDE CONTAINER & THEME */
+
+.slide-container {
+  align-items: center;
+  background-color: #fdfbf7;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  height: 720px;
+  justify-content: center;
+  overflow: hidden;
+  padding: 60px;
+  position: relative;
+  width: 1280px;
+}
+
+/* Background Design - Subtle Flowing Lines */
+.slide-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: 
+    radial-gradient(circle at 10% 10%, rgba(211, 84, 0, 0.03) 0%, transparent 40%),
+    radial-gradient(circle at 90% 90%, rgba(41, 128, 185, 0.03) 0%, transparent 40%);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.slide-container > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* 3. TYPOGRAPHY */
+
+h1, h2, h3, h4 {
+  font-family: 'Merriweather', serif;
+  color: #2c3e50;
+  margin: 0;
+}
+
+p, li, td, th, div {
+  font-family: 'Lato', sans-serif;
+  color: #4a5a6a;
+  line-height: 1.6;
+}
+
+.slide-container h1 {
+  font-size: 64px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.slide-container .slide-title {
+  font-size: 42px;
+  font-weight: 700;
+  margin-bottom: 40px;
+  width: 100%;
+  text-align: left;
+  border-bottom: 2px solid #e8e1d5;
+  padding-bottom: 15px;
+}
+
+.slide-container h3 {
+  font-size: 26px;
+  font-weight: 700;
+  margin-bottom: 15px;
+  color: #2980b9;
+}
+
+.slide-container p, .slide-container li {
+  font-size: 20px;
+}
+
+.subtitle {
+  font-size: 24px;
+  font-weight: 300;
+  color: #7f8c8d;
+  font-style: italic;
+}
+
+/* 4. LAYOUT UTILITIES */
+
+.content-area {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  justify-content: center;
+  width: 100%;
+}
+
+.two-column {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  width: 100%;
+  align-items: center;
+}
+
+.two-column.tiled {
+  align-items: stretch;
+}
+
+.two-column.tiled > div {
+  background-color: #fff;
+  border: 1px solid #e8e1d5;
+  border-radius: 12px;
+  padding: 40px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+}
+
+.tiled-content {
+  display: flex;
+  gap: 30px;
+  width: 100%;
+  align-items: stretch;
+}
+
+.tile {
+  background-color: #fff;
+  border: 1px solid #e8e1d5;
+  border-radius: 12px;
+  padding: 30px;
+  flex: 1;
+  text-align: center;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tile .icon {
+  font-size: 48px;
+  color: #d35400;
+  margin-bottom: 20px;
+  height: 60px;
+  width: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.image-wrapper {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+  border: 4px solid #fff;
+  height: 100%;
+  max-height: 450px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+}
+
+.image-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Specific styling for diagrams to ensure they fit nicely */
+.two-column .image-wrapper img {
+  object-fit: contain;
+  padding: 10px;
+}
+
+/* Code Block Styling - UPDATED FOR ALIGNMENT */
+pre.code-block {
+  background-color: #282c34;
+  color: #abb2bf;
+  font-family: 'Fira Code', monospace;
+  padding: 25px;
+  border-radius: 8px;
+  font-size: 16px;
+  line-height: 1.5;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+  width: 100%;
+  text-align: left;
+  margin: 0;
+  white-space: pre-wrap; /* Allows wrapping */
+  overflow-x: auto;
+}
+
+code {
+    font-family: 'Fira Code', monospace;
+}
+
+.keyword { color: #c678dd; font-weight: bold; }
+.type { color: #e5c07b; }
+.string { color: #98c379; }
+.comment { color: #5c6370; font-style: italic; }
+.func { color: #61afef; }
+
+ul { padding-left: 20px; }
+li { margin-bottom: 12px; }
+li strong { color: #2c3e50; font-weight: 700; }
+
+.title-layout {
+  text-align: center;
+  border: 2px solid #2c3e50;
+  padding: 60px;
+  border-radius: 0;
+  background-color: #fff;
+}
+
+.qa-layout { text-align: center; }
+.qa-layout h2 { font-size: 80px; color: #d35400; }
+
+/* Table Styling for Comparison Slides */
+table.comparison {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    border-radius: 8px;
+    overflow: hidden;
+}
+table.comparison th {
+    background: #2c3e50;
+    color: #fff;
+    padding: 15px;
+    text-align: left;
+}
+table.comparison td {
+    padding: 15px;
+    border-bottom: 1px solid #eee;
+}
+table.comparison tr:last-child td {
+    border-bottom: none;
+}
+
+    </style>
+</head>
+<body>
+
+<!-- Slide 1: Title_Slide -->
+<div class="slide-container" id="slide1">
+    <div class="title-layout">
+        <h1>Module 4: Database Fundamentals & Design</h1>
+        <p class="subtitle">From Spreadsheets to Relational Thinking</p>
+        <div style="margin-top: 30px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 18px;">
+            <p><strong>Target Audience:</strong> Professional Learners</p>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 2: The Problem with Spreadsheets (Tiled_Text_With_Icons) -->
+<div class="slide-container" id="slide2">
+    <h2 class="slide-title">Why Move from Spreadsheets?</h2>
+    <div class="content-area">
+        <p style="text-align: center; margin-bottom: 30px;">Excel is great for ad-hoc analysis, but it is <strong>not</strong> a scalable storage solution.</p>
+        <div class="tiled-content">
+            <div class="tile">
+                <div class="icon"><i class="fa-solid fa-copy"></i></div>
+                <h3>Redundancy</h3>
+                <p>Updating a customer's address requires changing it in 100 different rows. Highly inefficient.</p>
+            </div>
+            <div class="tile">
+                <div class="icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <h3>Inconsistency</h3>
+                <p>One person types "NY", another "New York". This creates messy data that ruins analysis.</p>
+            </div>
+            <div class="tile">
+                <div class="icon"><i class="fa-solid fa-hourglass-half"></i></div>
+                <h3>Size Limits</h3>
+                <p>Performance degrades significantly after a few hundred thousand rows. Databases handle millions.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- HISTORY SECTION START -->
+
+<!-- Slide 3: History - Pre-Database Era (Image_Right_Text_Left) -->
+<div class="slide-container" id="slide3">
+    <h2 class="slide-title">The Evolution: Pre-Database Era</h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <h3>Flat Files & Physical Cabinets</h3>
+                <p>Before databases, we used <strong>Flat Files</strong> (simple text files) or physical filing cabinets. Each department had its own siloed data.</p>
+                <ul>
+                    <li><strong>Data Isolation:</strong> Accounting couldn't see Sales' data without physically moving files.</li>
+                    <li><strong>Data Redundancy:</strong> The same customer info was stored in five different cabinets.</li>
+                    <li><strong>Dependency:</strong> If you changed the paper form structure, you had to retrain everyone.</li>
+                </ul>
+            </div>
+            <div class="image-wrapper">
+                <img src="https://images.unsplash.com/photo-1456324504439-367cee3b3c32?auto=format&fit=crop&w=600&q=80" alt="Archives and physical files">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 4: History - 1960s Hierarchical (Image_Right_Text_Left) -->
+<div class="slide-container" id="slide4">
+    <h2 class="slide-title">The 1960s: First Gen Databases</h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <h3>Navigational Databases</h3>
+                <p>Driven by the Apollo Space Program, IBM created <strong>IMS</strong> (Hierarchical Model).</p>
+                <ul>
+                    <li><strong>Tree Structure:</strong> Data was organized like a family tree (Parent-Child).</li>
+                    <li><strong>Pros:</strong> Extremely fast for specific tasks (like checking a part number).</li>
+                    <li><strong>Cons:</strong> Extremely rigid. If you moved a "Child" (data point) to a different "Parent," the whole system broke.</li>
+                </ul>
+            </div>
+            <div class="image-wrapper">
+                <img src="https://placehold.co/600x400/2c3e50/fff?text=Tree+Structure+Diagram\nParent-Child+Hierarchy" alt="Diagram showing a hierarchical tree database structure with parent and child nodes">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 5: History - 1970s Relational (Image_Right_Text_Left) -->
+<div class="slide-container" id="slide5">
+    <h2 class="slide-title">The 1970s: Relational Revolution</h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <h3>E.F. Codd's Breakthrough</h3>
+                <p>In 1970, Edgar Codd (IBM) published "A Relational Model of Data". He proposed using <strong>Math (Set Theory)</strong> instead of tree links.</p>
+                <ul>
+                    <li><strong>The Big Idea:</strong> Store data in <strong>Tables</strong>.</li>
+                    <li><strong>Independence:</strong> Users shouldn't need to know <em>how</em> the data is stored physically to access it.</li>
+                    <li><strong>Flexibility:</strong> You can join any table to any other table if they share a common key.</li>
+                </ul>
+            </div>
+            <div class="image-wrapper">
+                <img src="https://placehold.co/600x400/d35400/fff?text=Edgar+F.+Codd\nRelational+Model" alt="Placeholder for Edgar F. Codd">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 6: History - 1980s SQL Standard (Image_Right_Text_Left) -->
+<div class="slide-container" id="slide6">
+    <h2 class="slide-title">The 1980s: SQL & Standardization</h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <h3>The Industry Adopts RDBMS</h3>
+                <p>While Codd provided the theory, companies like <strong>Oracle</strong> and <strong>IBM (System R)</strong> built the software.</p>
+                <ul>
+                    <li><strong>SQL Emerges:</strong> A standard English-like language was created to talk to these databases.</li>
+                    <li><strong>Dominance:</strong> By the mid-80s, RDBMS became the de-facto standard for all business data, replacing older hierarchical systems.</li>
+                </ul>
+            </div>
+            <div class="image-wrapper">
+                <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=600&q=80" alt="Vintage 1980s computer monitor displaying text code">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- HISTORY SECTION END -->
+
+<!-- Slide 7: What is a Database? (Image_Right_Text_Left) -->
+<div class="slide-container" id="slide7">
+    <h2 class="slide-title">What is a Database?</h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <p>A <strong>Database</strong> is an organized collection of structured information stored electronically.</p>
+                <div style="background: #fff; padding: 20px; border-left: 5px solid #d35400; margin: 20px 0;">
+                    <p><strong>The Analogy:</strong><br>
+                    If a spreadsheet is a loose pile of papers on a messy desk, a database is a <strong>smart digital filing cabinet</strong>.</p>
+                </div>
+                <p><strong>The Tool: DBMS</strong><br>
+                You use a Database Management System (DBMS) like SQL Server or MySQL to interact with the data.</p>
+            </div>
+            <div class="image-wrapper">
+                <img src="https://images.unsplash.com/photo-1593642532744-d377ab507dc8?auto=format&fit=crop&w=600&q=80" alt="Organized digital filing cabinet concept">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 8: Relational Databases (Image_Right_Text_Left) -->
+<div class="slide-container" id="slide8">
+    <h2 class="slide-title">Relational Databases (RDBMS)</h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <p>In a relational database, data is strictly structured.</p>
+                <ul>
+                    <li><strong>Table (Entity):</strong> A collection of related data about <em>one single thing</em> (e.g., Customers).</li>
+                    <li><strong>Column (Attribute):</strong> Vertical entity containing specific fields. Enforces <em>Data Types</em> (e.g., Price must be a number).</li>
+                    <li><strong>Row (Record):</strong> Represents one specific instance (e.g., Customer John Doe).</li>
+                </ul>
+            </div>
+            <div class="image-wrapper">
+                <img src="https://placehold.co/600x400/2980b9/fff?text=Table+Structure\nRows+vs+Columns" alt="Diagram showing the structure of a database table with rows and columns highlighted">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 9: The Glue - PK & FK (Two_Column_Tiled_Text) -->
+<div class="slide-container" id="slide9">
+    <h2 class="slide-title">The Glue: Primary & Foreign Keys</h2>
+    <div class="content-area">
+        <div class="two-column tiled">
+            <div>
+                <h3><i class="fa-solid fa-key" style="color: #d35400;"></i> Primary Key (PK)</h3>
+                <p>A specific column that <strong>uniquely identifies</strong> every row in a table.</p>
+                <hr style="border: 0; border-top: 1px solid #eee; margin: 15px 0;">
+                <p><strong>Rules:</strong> Cannot be duplicate, cannot be empty (NULL).</p>
+                <p><strong>Analogy:</strong> Your Social Security Number.</p>
+            </div>
+            <div>
+                <h3><i class="fa-solid fa-link" style="color: #2980b9;"></i> Foreign Key (FK)</h3>
+                <p>A column in one table that <strong>points to the Primary Key</strong> in another table.</p>
+                <hr style="border: 0; border-top: 1px solid #eee; margin: 15px 0;">
+                <p><strong>Function:</strong> Creates the link between tables.</p>
+                <p><strong>Analogy:</strong> Your SSN written on a Bank Loan Application.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 10: Design - Conceptual vs Logical (Two_Column_Tiled_Text) -->
+<div class="slide-container" id="slide10">
+    <h2 class="slide-title">Database Design Stages</h2>
+    <div class="content-area">
+        <p style="margin-bottom: 30px;"><em>"Garbage in, garbage out"</em> — Good design is critical for accurate analysis.</p>
+        <div class="two-column tiled">
+            <div>
+                <h3>1. Conceptual Design</h3>
+                <p class="subtitle" style="font-size: 18px; margin-bottom: 15px;">The Sketch</p>
+                <p>High-level understanding of business rules.</p>
+                <ul>
+                    <li>Identify <strong>Entities</strong> (Nouns)</li>
+                    <li>Identify <strong>Relationships</strong> (Verbs)</li>
+                </ul>
+                <p style="margin-top: 10px; font-style: italic;">"Students enroll in Courses."</p>
+            </div>
+            <div>
+                <h3>2. Logical Design</h3>
+                <p class="subtitle" style="font-size: 18px; margin-bottom: 15px;">The Blueprint</p>
+                <p>Specific structural decisions before building.</p>
+                <ul>
+                    <li>Define <strong>Table Names</strong></li>
+                    <li>Define <strong>Columns & Keys</strong></li>
+                </ul>
+                <p style="margin-top: 10px; font-style: italic;">Creates the Entity Relationship Diagram (ERD).</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 11: Normalization (Image_Right_Text_Left) -->
+<div class="slide-container" id="slide11">
+    <h2 class="slide-title">Design Principle: Normalization</h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <h3>Why do we split tables?</h3>
+                <p>Normalization is the process of organizing data to <strong>reduce redundancy</strong>.</p>
+                <ul>
+                    <li><strong>Goal:</strong> Ensure each piece of data is stored in exactly one place.</li>
+                    <li><strong>Atomic Data:</strong> Break down fields (e.g., Don't store "New York, NY" in one cell; split into City and State columns).</li>
+                    <li><strong>Benefit:</strong> Improves data integrity and saves storage space.</li>
+                </ul>
+            </div>
+            <div class="image-wrapper">
+                <img src="https://placehold.co/600x400/2c3e50/fff?text=Normalization+Process\nSplitting+Tables" alt="Diagram illustrating database normalization">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 12: Understanding the ERD (Image_Right_Text_Left) -->
+<div class="slide-container" id="slide12">
+    <h2 class="slide-title">Understanding the ERD</h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <p><strong>Cardinality</strong> describes the numerical relationship between rows of tables.</p>
+                <ul style="list-style: none; padding: 0;">
+                    <li style="margin-bottom: 20px;">
+                        <strong>One-to-One (1:1)</strong><br>
+                        Example: One Citizen has One Passport.
+                    </li>
+                    <li style="margin-bottom: 20px;">
+                        <strong>One-to-Many (1:N)</strong> <span style="color: #d35400;">(Most Common)</span><br>
+                        Example: One Customer places Many Orders.
+                    </li>
+                    <li style="margin-bottom: 20px;">
+                        <strong>Many-to-Many (M:N)</strong><br>
+                        Example: Many Students take Many Classes.<br>
+                        <em>Requires a "Bridge Table" to implement.</em>
+                    </li>
+                </ul>
+            </div>
+            <div class="image-wrapper">
+                <img src="https://placehold.co/600x400/f39c12/fff?text=ERD+Relationships\n1:1+%7C+1:N+%7C+M:N" alt="Entity Relationship Diagram showing 1 to 1, 1 to Many, and Many to Many relationships">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 13: Activity - Library ERD (Image_Right_Text_Left) -->
+<div class="slide-container" id="slide13">
+    <h2 class="slide-title">Activity: Library Database Design</h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <h3>The Logic</h3>
+                <ol>
+                    <li><strong>Entities:</strong> Books, Members, Loans.</li>
+                    <li><strong>Relationships:</strong>
+                        <ul>
+                            <li>One Member borrows Many Books (1:N).</li>
+                            <li>One Book appears in Many Loans (1:N).</li>
+                        </ul>
+                    </li>
+                    <li><strong>The Bridge:</strong> The "Loans" table acts as the bridge, containing Foreign Keys from both Members and Books.</li>
+                </ol>
+            </div>
+            <div class="image-wrapper">
+                <img src="https://placehold.co/600x400/27ae60/fff?text=Library+ERD\nBooks+-+Loans+-+Members" alt="ERD Diagram for a Library system with Books, Members and Loans tables">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 14: SQL Intro (Two_Column_Tiled_Text) -->
+<div class="slide-container" id="slide14">
+    <h2 class="slide-title">SQL: Structured Query Language</h2>
+    <div class="content-area">
+        <p style="margin-bottom: 30px;">SQL is <strong>Declarative</strong>: You tell the computer <em>what</em> you want, not <em>how</em> to get it.</p>
+        <div class="two-column tiled">
+            <div>
+                <h3>DDL</h3>
+                <p class="subtitle" style="font-size: 18px;">Data Definition Language</p>
+                <p>Used to build the structure (The Skeleton).</p>
+                <p style="margin-top: 15px; font-weight: bold; color: #2980b9;">CREATE, ALTER, DROP</p>
+            </div>
+            <div>
+                <h3>DML</h3>
+                <p class="subtitle" style="font-size: 18px;">Data Manipulation Language</p>
+                <p>Used to work with the data (The Flesh).</p>
+                <p style="margin-top: 15px; font-weight: bold; color: #d35400;">SELECT, INSERT, UPDATE, DELETE</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 15: Creating a Table (Two_Column) -->
+<div class="slide-container" id="slide15">
+    <h2 class="slide-title">Creating a Table (DDL)</h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <h3>Data Types</h3>
+                <p>Constraints that enforce data quality:</p>
+                <ul>
+                    <li><strong>INT:</strong> Whole numbers (IDs, Qty).</li>
+                    <li><strong>VARCHAR(x):</strong> Variable text with max length x.</li>
+                    <li><strong>DATE:</strong> Stores Year, Month, Day.</li>
+                    <li><strong>DECIMAL:</strong> Numbers with decimals (Prices).</li>
+                </ul>
+            </div>
+            <div>
+                <pre class="code-block"><code><span class="keyword">CREATE TABLE</span> Customer (
+  CustomerID <span class="type">INT</span> <span class="keyword">NOT NULL</span>,
+  FirstName <span class="type">VARCHAR</span>(50),
+  LastName <span class="type">VARCHAR</span>(50),
+  Email <span class="type">VARCHAR</span>(100),
+  <span class="keyword">PRIMARY KEY</span> (CustomerID)
+);</code></pre>
+                <p style="font-size: 14px; margin-top: 10px; color: #666; text-align: center;">Example SQL Syntax</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 16: Manipulating Data (Two_Column) -->
+<div class="slide-container" id="slide16">
+    <h2 class="slide-title">Manipulating Data (DML)</h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <h3>Talking to the Data</h3>
+                <p>Once the table is built (DDL), we use DML to interact with it.</p>
+                <ul>
+                    <li><strong>INSERT:</strong> Adds a new row of data.</li>
+                    <li><strong>SELECT:</strong> Retrieves data to answer a question.</li>
+                </ul>
+                <p style="font-style: italic; margin-top: 10px;">This is the daily work of a Data Analyst.</p>
+            </div>
+            <div>
+                 <pre class="code-block" style="margin-bottom: 20px;"><code><span class="comment">-- Adding a new customer</span>
+<span class="keyword">INSERT INTO</span> Customer (ID, Name) 
+<span class="keyword">VALUES</span> (1, <span class="string">'John Doe'</span>);</code></pre>
+                <pre class="code-block"><code><span class="comment">-- Finding all customers named John</span>
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> Customer 
+<span class="keyword">WHERE</span> Name = <span class="string">'John Doe'</span>;</code></pre>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 17: Fundamentals Summary -->
+<div class="slide-container" id="slide17">
+    <h2 class="slide-title">Part 1 Review: Key Takeaways</h2>
+    <div class="content-area">
+        <div class="tiled-content">
+            <div class="tile">
+                <div class="icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                <h3>Evolution</h3>
+                <p>From fragile flat files to flexible relational tables.</p>
+            </div>
+            <div class="tile">
+                <div class="icon"><i class="fa-solid fa-sitemap"></i></div>
+                <h3>RDBMS</h3>
+                <p>Data stored in tables, connected by relationships.</p>
+            </div>
+            <div class="tile">
+                <div class="icon"><i class="fa-solid fa-key"></i></div>
+                <h3>Keys</h3>
+                <p><strong>PK</strong> identifies rows.<br><strong>FK</strong> links tables.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- PART 2: ADVANCED ARCHITECTURE (NEW SECTION) -->
+<!-- ========================================== -->
+
+<!-- Slide 18: Title - Part 2 -->
+<div class="slide-container" id="slide18">
+    <div class="title-layout" style="background-color: #2980b9; color: #fff;">
+        <h1 style="color: #fff;">Part 2: Advanced Architecture</h1>
+        <p class="subtitle" style="color: #eaf2f8;">Query Execution, Strategy, & Security</p>
+        <div style="margin-top: 30px; border-top: 1px solid #7fb3d5; padding-top: 20px; font-size: 18px;">
+            <p>Moving from "Writing SQL" to "Thinking like the Database"</p>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 19: Logical Execution Order (The Pipeline) -->
+<div class="slide-container" id="slide19">
+    <h2 class="slide-title">Logical Anatomy: How SQL Runs</h2>
+    <div class="content-area">
+        <p style="margin-bottom: 20px;">SQL is <strong>Declarative</strong>. The order you write it is NOT the order it runs.</p>
+        <div style="display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.05);">
+            <div style="text-align: center; flex: 1;">
+                <h4 style="color: #999;">Step 1</h4>
+                <div style="background: #e74c3c; color: white; padding: 15px; margin: 10px; border-radius: 8px; font-weight: bold;">FROM / JOIN</div>
+                <p style="font-size: 14px;">Build the working set</p>
+            </div>
+            <div style="font-size: 24px; color: #ccc;">&rarr;</div>
+            <div style="text-align: center; flex: 1;">
+                <h4 style="color: #999;">Step 2</h4>
+                <div style="background: #d35400; color: white; padding: 15px; margin: 10px; border-radius: 8px; font-weight: bold;">WHERE</div>
+                <p style="font-size: 14px;">Filter rows immediately</p>
+            </div>
+            <div style="font-size: 24px; color: #ccc;">&rarr;</div>
+            <div style="text-align: center; flex: 1;">
+                <h4 style="color: #999;">Step 3</h4>
+                <div style="background: #f39c12; color: white; padding: 15px; margin: 10px; border-radius: 8px; font-weight: bold;">GROUP BY</div>
+                <p style="font-size: 14px;">Collapse into buckets</p>
+            </div>
+            <div style="font-size: 24px; color: #ccc;">&rarr;</div>
+            <div style="text-align: center; flex: 1;">
+                <h4 style="color: #999;">Step 4</h4>
+                <div style="background: #27ae60; color: white; padding: 15px; margin: 10px; border-radius: 8px; font-weight: bold;">SELECT</div>
+                <p style="font-size: 14px;">Calculate & Project</p>
+            </div>
+        </div>
+        <div style="margin-top: 20px; text-align: center; font-style: italic; color: #e74c3c;">
+            <p><strong>Crucial:</strong> This is why you cannot use <code>SELECT</code> aliases inside the <code>WHERE</code> clause!</p>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 20: Advanced Aggregation (FILTER Clause) -->
+<div class="slide-container" id="slide20">
+    <h2 class="slide-title">Modern Aggregation: The FILTER Clause</h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <h3>Conditional Aggregation</h3>
+                <p>Old Method (CASE WHEN) is verbose. The new <code>FILTER</code> standard is cleaner and often faster.</p>
+                <p><strong>Concept:</strong> It acts as a "Mini-WHERE" clause just for that specific function.</p>
+            </div>
+            <pre class="code-block"><code><span class="comment">-- The Modern Way (Postgres 9.4+)</span>
+<span class="keyword">SELECT</span>
+  <span class="func">COUNT</span>(*) <span class="keyword">FILTER</span> (<span class="keyword">WHERE</span> status=<span class="string">'active'</span>)
+    <span class="keyword">AS</span> active_users,
+
+  <span class="func">COUNT</span>(*) <span class="keyword">FILTER</span> (<span class="keyword">WHERE</span> status=<span class="string">'inactive'</span>)
+    <span class="keyword">AS</span> inactive_users
+<span class="keyword">FROM</span> users;</code></pre>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 21: Joins vs Subqueries -->
+<div class="slide-container" id="slide21">
+    <h2 class="slide-title">Structural Patterns: Joins vs. Subqueries</h2>
+    <div class="content-area">
+        <div class="two-column tiled">
+            <div>
+                <h3>Subqueries</h3>
+                <ul>
+                    <li><strong>Nested (Uncorrelated):</strong> Runs once. Fast. Great for <code>WHERE price > (SELECT avg...)</code>.</li>
+                    <li><strong>Correlated:</strong> Runs <em>once per row</em>. Dangerous performance risk (N+1 problem).</li>
+                </ul>
+            </div>
+            <div>
+                <h3>Joins</h3>
+                <ul>
+                    <li><strong>Relational Standard:</strong> Set-based matching (Hash Join, Merge Join).</li>
+                    <li><strong>Guideline:</strong> Prefer JOINs for combining columns. Prefer Subqueries for existence checks (<code>EXISTS</code>).</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 22: OLTP vs OLAP -->
+<div class="slide-container" id="slide22">
+    <h2 class="slide-title">Architectural Paradigms: OLTP vs. OLAP</h2>
+    <div class="content-area">
+        <table class="comparison">
+            <tr>
+                <th>Feature</th>
+                <th>OLTP (Operational)</th>
+                <th>OLAP (Analytical)</th>
+            </tr>
+            <tr>
+                <td><strong>Goal</strong></td>
+                <td>Day-to-day operations (Apps, ATMs)</td>
+                <td>Decision Support (Reporting, BI)</td>
+            </tr>
+            <tr>
+                <td><strong>Design</strong></td>
+                <td><strong>Normalized (3NF)</strong><br>Reduce redundancy for integrity.</td>
+                <td><strong>Denormalized (Star/Snowflake)</strong><br>Reduce joins for read speed.</td>
+            </tr>
+            <tr>
+                <td><strong>Query</strong></td>
+                <td>Simple Writes (Insert/Update)</td>
+                <td>Complex Reads (Aggregates)</td>
+            </tr>
+            <tr>
+                <td><strong>Latency</strong></td>
+                <td>Milliseconds</td>
+                <td>Seconds / Minutes</td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<!-- Slide 23: Temp Tables -->
+<div class="slide-container" id="slide23">
+    <h2 class="slide-title">Transient Structures: Temp Tables</h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <h3>What are they?</h3>
+                <p>Physical tables that exist only for the duration of your session. They are automatically dropped when you disconnect.</p>
+                <h3>Use Cases</h3>
+                <ul>
+                    <li><strong>Staging:</strong> Break a massive 10-table join into smaller chunks.</li>
+                    <li><strong>Safe Updates:</strong> Copy data &rarr; Test changes &rarr; Apply to real table.</li>
+                </ul>
+            </div>
+            <pre class="code-block"><code><span class="keyword">CREATE TEMP TABLE</span> active_subset <span class="keyword">AS</span>
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> users
+<span class="keyword">WHERE</span> last_login > <span class="string">'2023-01-01'</span>;
+
+<span class="comment">-- Now you can query this small table fast</span>
+<span class="keyword">SELECT</span> <span class="func">COUNT</span>(*) <span class="keyword">FROM</span> active_subset;</code></pre>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 24: Security (SQL Injection) -->
+<div class="slide-container" id="slide24">
+    <h2 class="slide-title">Security: Defense in Depth</h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div style="background: #ffebeb; padding: 20px; border-radius: 8px; border: 1px solid #ffcccc;">
+                <h3 style="color: #c0392b;"><i class="fa-solid fa-bug"></i> The Vulnerability</h3>
+                <p><strong>SQL Injection (SQLi):</strong> Concatenating user input directly into query strings.</p>
+                <code>"SELECT * FROM users WHERE name = '" + userInput + "'"</code>
+                <p style="font-size: 16px; margin-top: 10px;">Attacker enters: <code>admin' --</code> and bypasses passwords.</p>
+            </div>
+            <div style="background: #e8f8f5; padding: 20px; border-radius: 8px; border: 1px solid #d1f2eb;">
+                <h3 style="color: #27ae60;"><i class="fa-solid fa-shield-halved"></i> The Cure</h3>
+                <p><strong>Prepared Statements:</strong> Use placeholders ($1, ?). The engine treats input strictly as data, never code.</p>
+                <code>"SELECT * FROM users WHERE name = $1"</code>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 25: psql Console -->
+<div class="slide-container" id="slide25">
+    <h2 class="slide-title">The Power User’s Console: psql</h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <p>Graphical tools are nice, but <code>psql</code> is the preferred tool for architects due to speed and scriptability.</p>
+                <ul style="margin-top: 20px;">
+                    <li><strong>\l</strong> : List databases.</li>
+                    <li><strong>\c [dbname]</strong> : Connect to database.</li>
+                    <li><strong>\dt</strong> : List tables.</li>
+                    <li><strong>\d [table]</strong> : Describe structure/indices.</li>
+                    <li><strong>\timing</strong> : Toggle execution timer (Essential for tuning).</li>
+                </ul>
+            </div>
+            <pre class="code-block"><code>$ psql -h localhost -U admin -d finance
+
+<span class="comment">-- Inspecting a slow query</span>
+finance=# \timing
+Timing is on.
+finance=# \d sales_data
+... (Index definitions shown) ...
+finance=# SELECT count(*) FROM sales;
+Time: 45.201 ms</code></pre>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- PART 3: WORKSHOP (EXISTING CONTENT) -->
+<!-- ========================================== -->
+
+<!-- Slide 26: Transition to Workshop -->
+<div class="slide-container" id="slide26">
+    <div class="title-layout" style="background-color: #d35400; color: #fff;">
+        <h1 style="color: #fff;">Part 3: Applied Practice Workshop</h1>
+        <p class="subtitle" style="color: #fcece4;">Real-world Scenarios & Solutions</p>
+        <div style="margin-top: 30px; border-top: 1px solid #e67e22; padding-top: 20px; font-size: 18px;">
+            <p>Aggregation Logic | Data Sanitization | Window Functions</p>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 27: Aggregation Logic -->
+<div class="slide-container" id="slide27">
+    <h2 class="slide-title">Scenario A: Aggregation Logic</h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <h3>WHERE vs. HAVING</h3>
+                <p><strong>Objective:</strong> Find salespeople who sold >$50k in 'Electronics'.</p>
+                <ul style="margin-top: 15px;">
+                    <li><strong>Rule 1 (WHERE):</strong> Filter rows <em>before</em> grouping. Reduces work (Fast).</li>
+                    <li><strong>Rule 2 (HAVING):</strong> Filter groups <em>after</em> aggregation. Applies logic to the total.</li>
+                </ul>
+            </div>
+            <pre class="code-block"><code><span class="keyword">SELECT</span> s.salesperson, <span class="func">SUM</span>(s.amount)
+<span class="keyword">FROM</span> sales s
+<span class="keyword">JOIN</span> products p <span class="keyword">ON</span> s.pid = p.id
+<span class="comment">-- Filter rows BEFORE summing</span>
+<span class="keyword">WHERE</span> p.category = <span class="string">'Electronics'</span>
+<span class="keyword">GROUP BY</span> s.salesperson
+<span class="comment">-- Filter the total AFTER summing</span>
+<span class="keyword">HAVING</span> <span class="func">SUM</span>(s.amount) > 50000;</code></pre>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 28: Data Sanitization -->
+<div class="slide-container" id="slide28">
+    <h2 class="slide-title">Scenario B: Data Sanitization Pipeline</h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <h3>The Reality of "Dirty" Data</h3>
+                <p>Inputs often contain inconsistent spacing (" jOhN ") or text-based nulls ("null").</p>
+                <p><strong>The Toolset:</strong></p>
+                <ul>
+                    <li><code>TRIM()</code> & <code>LOWER()</code>: Standardize text.</li>
+                    <li><code>NULLIF()</code>: Converts string "null" to real NULL.</li>
+                    <li><code>COALESCE()</code>: Provides display defaults.</li>
+                </ul>
+            </div>
+            <pre class="code-block"><code><span class="keyword">SELECT</span>
+  <span class="comment">-- Standardize Input</span>
+  <span class="func">TRIM</span>(<span class="keyword">BOTH</span> <span class="string">' '</span> <span class="keyword">FROM</span> <span class="func">LOWER</span>(username)) <span class="keyword">AS</span> clean_user,
+
+  <span class="comment">-- Fix bad string imports</span>
+  <span class="func">NULLIF</span>(phone, <span class="string">'null'</span>) <span class="keyword">AS</span> real_phone_null,
+
+  <span class="comment">-- Handle display</span>
+  <span class="func">COALESCE</span>(phone, <span class="string">'No Phone'</span>) <span class="keyword">AS</span> display
+<span class="keyword">FROM</span> raw_imports;</code></pre>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 29: Temporal Analysis -->
+<div class="slide-container" id="slide29">
+    <h2 class="slide-title">Scenario C: Temporal Cohort Analysis</h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <h3>Working with Time</h3>
+                <p><strong>Objective:</strong> Find users from the 2023 cohort who have been dormant for 90 days.</p>
+                <p><strong>Key Concepts:</strong></p>
+                <ul>
+                    <li><code>TO_DATE()</code>: Essential for casting string dates safely.</li>
+                    <li><code>INTERVAL</code>: Performs semantic date math (e.g. "90 days ago").</li>
+                </ul>
+            </div>
+            <pre class="code-block"><code><span class="keyword">SELECT</span> user_id, email
+<span class="keyword">FROM</span> users
+<span class="keyword">WHERE</span>
+  <span class="comment">-- Safe Casting</span>
+  <span class="func">TO_DATE</span>(signup_date, <span class="string">'YYYY-MM-DD'</span>)
+  <span class="keyword">BETWEEN</span> <span class="string">'2023-01-01'</span> <span class="keyword">AND</span> <span class="string">'2023-12-31'</span>
+
+  <span class="comment">-- Interval Math</span>
+  <span class="keyword">AND</span> last_login < <span class="keyword">CURRENT_DATE</span> - <span class="keyword">INTERVAL</span> <span class="string">'90 days'</span>;</code></pre>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 30: Window Functions -->
+<div class="slide-container" id="slide30">
+    <h2 class="slide-title">Scenario D: Window Functions</h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <h3>Rolling Analysis</h3>
+                <p><strong>The Problem:</strong> <code>GROUP BY</code> collapses rows, losing daily context.</p>
+                <p><strong>The Solution:</strong> Window Functions look at "neighbors" without collapsing the result set.</p>
+                <p><strong>Use Case:</strong> 7-Day Rolling Average to smooth out volatility.</p>
+            </div>
+            <pre class="code-block"><code><span class="keyword">SELECT</span>
+  payment_date,
+  amount,
+  <span class="func">AVG</span>(amount) <span class="keyword">OVER</span> (
+    <span class="keyword">ORDER BY</span> payment_date
+    <span class="comment">-- The Window Frame</span>
+    <span class="keyword">ROWS BETWEEN</span> 6 <span class="keyword">PRECEDING</span>
+    <span class="keyword">AND CURRENT ROW</span>
+  ) <span class="keyword">AS</span> rolling_7_day_avg
+<span class="keyword">FROM</span> payments;</code></pre>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 31: Debugging -->
+<div class="slide-container" id="slide31">
+    <h2 class="slide-title">Scenario G: Debugging Logical Errors</h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <h3 style="color: #c0392b;">The Common Mistake</h3>
+                <p>Trying to filter an aggregate inside <code>WHERE</code>.</p>
+                <pre class="code-block" style="border: 1px solid #c0392b; margin-top: 10px;"><code><span class="keyword">WHERE</span> <span class="func">COUNT</span>(*) > 10 <span class="comment">-- ERROR!</span></code></pre>
+                <p><strong>Why?</strong> <code>WHERE</code> runs Phase 2. <code>COUNT</code> is calculated in Phase 3. The data doesn't exist yet.</p>
+            </div>
+            <div>
+                <h3 style="color: #27ae60;">The Correct Pattern</h3>
+                <p>Move the condition to <code>HAVING</code> (Phase 4).</p>
+                <pre class="code-block" style="border: 1px solid #27ae60; margin-top: 10px;"><code><span class="keyword">SELECT</span> dept, <span class="func">COUNT</span>(*)
+<span class="keyword">FROM</span> employees
+<span class="keyword">GROUP BY</span> dept
+<span class="keyword">HAVING</span> <span class="func">COUNT</span>(*) > 10; <span class="comment">-- Correct</span></code></pre>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 32: Final Q&A -->
+<div class="slide-container" id="slide32">
+    <div class="qa-layout">
+        <h2>Module Complete</h2>
+        <p style="font-size: 28px; margin: 30px 0;">Fundamentals | Architecture | Applied Workshop</p>
+        <p class="subtitle" style="font-size: 20px;">Open Floor for Questions</p>
+    </div>
+</div>
+
+</body>
+</html> make it the prepesenbtation slide and download option
